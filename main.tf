@@ -111,12 +111,30 @@ resource "aws_vpc_security_group_egress_rule" "all_out" {
   ip_protocol       = "-1"
 }
 
-resource "aws_instance" "minikube-vm" {
+resource "tls_private_key" "minikube_key" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "aws_key_pair" "minikube_key" {
+  key_name   = "minikube-key"
+  public_key = tls_private_key.minikube_key.public_key_openssh
+}
+
+resource "local_file" "private_key" {
+  content  = tls_private_key.minikube_key.private_key_pem
+  filename = "minikubekp.pem"
+  file_permission = "0400"
+}
+
+resource "aws_instance" "minikube_vm" {
   ami           = data.aws_ami.ubuntu.id
   instance_type = var.instance_type
   subnet_id     = aws_subnet.public.id
   security_groups = [aws_security_group.minikube.id]
+  key_name      = aws_key_pair.minikube_key.key_name
+  user_data    = file("provisioning.sh")
   tags = {
-    Name = "minikube-vm"
+    Name = "minikube_vm"
   }
 }

@@ -22,5 +22,10 @@ output "route_table_id" {
 
 output "ec2_instance_id" {
   description = "Use this to reference the launched EC2 instance"
-  value = aws_instance.minikube-vm.id
+  value = aws_instance.minikube_vm.id
+}
+
+output "key_pair_name" {
+  description = "Use this to reference the key pair"
+  value = aws_key_pair.minikube_key.key_name
 }
