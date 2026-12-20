@@ -22,10 +22,15 @@ output "route_table_id" {
 
 output "ec2_instance_id" {
   description = "Use this to reference the launched EC2 instance"
-  value = aws_instance.minikube_vm.id
+  value       = aws_instance.minikube_vm.id
+}
+
+output "mailu_public_ip" {
+  description = "Public IPv4 address for Mailu HTTP/HTTPS access"
+  value       = aws_instance.minikube_vm.public_ip
 }
 
 output "key_pair_name" {
   description = "Use this to reference the key pair"
-  value = aws_key_pair.minikube_key.key_name
+  value       = aws_key_pair.minikube_key.key_name
 }

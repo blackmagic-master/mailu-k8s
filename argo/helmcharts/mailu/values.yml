@@ -1,0 +1,59 @@
+hostnames:
+  - mail.gitopsmail.szymong.dev
+
+domain: gitopsmail.szymong.dev
+
+timezone: Europe/Berlin
+
+existingSecret: mailu-secret
+
+subnet: "0.0.0.0/0"
+
+initialAccount:
+  enabled: true
+  username: admin
+  domain: gitopsmail.szymong.dev
+  existingSecret: mailu-secret
+  existingSecretPasswordKey: initial-account-password
+  mode: ifmissing
+
+persistence:
+  single_pvc: true
+  size: 5Gi
+  storageClass: ""
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: false
+  master:
+    count: 1
+    persistence:
+      enabled: true
+      existingClaim: mailu-storage
+      subPath: redis
+
+mariadb:
+  enabled: false
+
+postgresql:
+  enabled: false
+
+webmail:
+  type: roundcube
+
+admin:
+  enabled: true
+
+front:
+  hostPort:
+    enabled: true
+  replicaCount: 1

@@ -104,6 +104,17 @@ resource "aws_vpc_security_group_ingress_rule" "kubectl" {
   to_port           = each.value.port
 }
 
+resource "aws_vpc_security_group_ingress_rule" "mailu_web" {
+  for_each = toset(["80", "443"])
+
+  security_group_id = aws_security_group.minikube.id
+  description       = "Mailu HTTP/HTTPS"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = tonumber(each.value)
+  to_port           = tonumber(each.value)
+}
+
 resource "aws_vpc_security_group_egress_rule" "all_out" {
   security_group_id = aws_security_group.minikube.id
   description       = "Allow all outbound traffic"
@@ -122,18 +133,18 @@ resource "aws_key_pair" "minikube_key" {
 }
 
 resource "local_file" "private_key" {
-  content  = tls_private_key.minikube_key.private_key_pem
-  filename = "minikubekp.pem"
+  content         = tls_private_key.minikube_key.private_key_pem
+  filename        = "minikubekp.pem"
   file_permission = "0400"
 }
 
 resource "aws_instance" "minikube_vm" {
-  ami           = data.aws_ami.ubuntu.id
-  instance_type = var.instance_type
-  subnet_id     = aws_subnet.public.id
+  ami             = data.aws_ami.ubuntu.id
+  instance_type   = var.instance_type
+  subnet_id       = aws_subnet.public.id
   security_groups = [aws_security_group.minikube.id]
-  key_name      = aws_key_pair.minikube_key.key_name
-  user_data    = file("provisioning.sh")
+  key_name        = aws_key_pair.minikube_key.key_name
+  user_data       = file("provisioning.sh")
   root_block_device {
     volume_size = 20
   }
