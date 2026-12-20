@@ -49,5 +49,5 @@ variable "kubectl_ports" {
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t3.micro"
+  default     = "c7i-flex.large"
 }

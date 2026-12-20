@@ -8,4 +8,4 @@ public_subnet_cidr = "10.13.1.0/24"
 ssh_allowed_cidrs     = ["0.0.0.0/0"]
 kubectl_allowed_cidrs = ["0.0.0.0/0"]
 
-instance_type   =   "t3.micro"
+instance_type   =   "c7i-flex.large"

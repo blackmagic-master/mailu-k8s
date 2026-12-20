@@ -134,6 +134,9 @@ resource "aws_instance" "minikube_vm" {
   security_groups = [aws_security_group.minikube.id]
   key_name      = aws_key_pair.minikube_key.key_name
   user_data    = file("provisioning.sh")
+  root_block_device {
+    volume_size = 20
+  }
   tags = {
     Name = "minikube_vm"
   }
