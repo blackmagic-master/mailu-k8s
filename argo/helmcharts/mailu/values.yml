@@ -57,3 +57,9 @@ front:
   hostPort:
     enabled: true
   replicaCount: 1
+
+certmanager:
+  enabled: true
+  issuerType: ClusterIssuer
+  issuerName: letsencrypt-prod
+  apiVersion: cert-manager.io/v1
