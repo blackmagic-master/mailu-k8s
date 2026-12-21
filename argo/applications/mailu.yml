@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://mailu.github.io/helm-charts
       chart: mailu
-      targetRevision: 2.8.0
+      targetRevision: 2.7.3
       helm:
         releaseName: mailu
         valueFiles:

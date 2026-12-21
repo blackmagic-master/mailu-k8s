@@ -13,11 +13,16 @@ curl -fsSLo /tmp/minikube \
   "https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64"
 sudo install -m 0755 /tmp/minikube /usr/local/bin/minikube
 rm -f /tmp/get-docker.sh /tmp/kubectl /tmp/minikube
-sudo -u ubuntu -H minikube start --driver=docker --force-systemd
+sudo -u ubuntu -H minikube start --driver=docker --force-systemd \
+  --listen-address=0.0.0.0 --ports=80:80 --ports=443:443
+export KUBECONFIG=/home/ubuntu/.kube/config
 kubectl create namespace argocd
+kubectl create namespace mailu
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml --server-side --force-conflicts
 kubectl get pods -n argocd
-mkdir -p /opt/mailu-gitops/argo/helmcharts/mailu /opt/mailu-gitops/argo/applications
+sleep 60
+sudo mkdir -p /opt/mailu-gitops/argo/helmcharts/mailu
+sudo mkdir -p /opt/mailu-gitops/argo/applications
 sudo chown -R ubuntu:ubuntu /opt/mailu-gitops
 cd /opt/mailu-gitops
 HELM_BUILDKITE_APT_KEY_ID="DDF78C3E6EBB2D2CC223C95C62BA89D07698DBC6"
@@ -42,12 +47,12 @@ sudo apt-get install helm -y
 helm repo add mailu https://mailu.github.io/helm-charts/
 helm repo update mailu
 git clone https://github.com/blackmagic-master/mailu-k8s.git 
-cp mailu-k8s/values.yml /opt/mailu-gitops/argo/helmcharts/mailu/values.yml
+sudo cp mailu-k8s/values.yml /opt/mailu-gitops/argo/helmcharts/mailu/values.yml
 kubectl create namespace mailu --dry-run=client -o yaml | kubectl apply -f -
 TEMP_KEY=$(openssl rand -base64 24)
-cp mailu-k8s/mailu-secret.yml .
+sudo cp mailu-k8s/mailu-secret.yml .
 sed -i "s/REPLACE/${TEMP_KEY}/" mailu-secret.yml
 kubectl apply -f mailu-secret.yml -n mailu
 rm -f mailu-secret.yml
-cp mailu-k8s/argo/applications/mailu.yml /opt/mailu-gitops/argo/applications/mailu.yml
+sudo cp mailu-k8s/argo/applications/mailu.yml /opt/mailu-gitops/argo/applications/mailu.yml
 kubectl apply -f argo/applications/mailu.yml
