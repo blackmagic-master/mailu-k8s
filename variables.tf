@@ -41,9 +41,9 @@ variable "kubectl_allowed_cidrs" {
 }
 
 variable "kubectl_ports" {
-  description = "API server ports for kubectl: 8443 = minikube default, 6443 = standard Kubernetes"
+  description = "Ports allowed for kubectl access"
   type        = list(number)
-  default     = [8080, 8443]
+  default     = [80, 443, 22]
 }
 
 variable "instance_type" {

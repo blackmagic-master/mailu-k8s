@@ -1,7 +1,7 @@
 hostnames:
-  - mail.gitopsmail.szymong.dev
+  - mail.example.co
 
-domain: gitopsmail.szymong.dev
+domain: example.co
 
 timezone: Europe/Berlin
 
@@ -12,7 +12,7 @@ subnet: "0.0.0.0/0"
 initialAccount:
   enabled: true
   username: admin
-  domain: gitopsmail.szymong.dev
+  domain: example.co
   existingSecret: mailu-secret
   existingSecretPasswordKey: initial-account-password
   mode: ifmissing

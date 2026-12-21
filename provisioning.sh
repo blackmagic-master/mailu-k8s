@@ -16,6 +16,7 @@ rm -f /tmp/get-docker.sh /tmp/kubectl /tmp/minikube
 sudo -u ubuntu -H minikube start --driver=docker --force-systemd \
   --listen-address=0.0.0.0 --ports=80:80 --ports=443:443
 export KUBECONFIG=/home/ubuntu/.kube/config
+ minikube addons enable ingress
 kubectl create namespace argocd
 kubectl create namespace mailu
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml --server-side --force-conflicts
@@ -61,3 +62,9 @@ kubectl apply -f mailu-secret.yml -n mailu
 sudo rm -f mailu-secret.yml
 sudo cp mailu-k8s/argo/applications/mailu.yml /opt/mailu-gitops/argo/applications/mailu.yml
 kubectl apply -f argo/applications/mailu.yml
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
+  -keyout /tmp/tls.key -out /tmp/tls.crt \
+  -subj "/CN=mail.example.co" \
+  -addext "subjectAltName=DNS:mail.example.co"
+kubectl create secret tls mailu-certificates -n mailu \
+  --cert=/tmp/tls.crt --key=/tmp/tls.key
