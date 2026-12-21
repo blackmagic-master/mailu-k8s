@@ -20,11 +20,16 @@ kubectl create namespace argocd
 kubectl create namespace mailu
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml --server-side --force-conflicts
 kubectl get pods -n argocd
-sleep 60
+sleep 120
 sudo mkdir -p /opt/mailu-gitops/argo/helmcharts/mailu
 sudo mkdir -p /opt/mailu-gitops/argo/applications
 sudo chown -R ubuntu:ubuntu /opt/mailu-gitops
 cd /opt/mailu-gitops
+kubectl -n kube-system get configmap coredns -o yaml \
+  | sed 's|forward \. /etc/resolv\.conf|forward . 1.1.1.1 9.9.9.9|' \
+  | kubectl apply -f -
+kubectl -n kube-system rollout restart deployment coredns
+kubectl -n kube-system rollout status deployment coredns
 HELM_BUILDKITE_APT_KEY_ID="DDF78C3E6EBB2D2CC223C95C62BA89D07698DBC6"
 sudo apt-get install curl gpg --yes
 curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey > "${TMPDIR:-/tmp}/helm.asc"
@@ -51,8 +56,8 @@ sudo cp mailu-k8s/values.yml /opt/mailu-gitops/argo/helmcharts/mailu/values.yml
 kubectl create namespace mailu --dry-run=client -o yaml | kubectl apply -f -
 TEMP_KEY=$(openssl rand -base64 24)
 sudo cp mailu-k8s/mailu-secret.yml .
-sed -i "s/REPLACE/${TEMP_KEY}/" mailu-secret.yml
+sed -i "s/REPLACE/$TEMP_KEY/" mailu-secret.yml
 kubectl apply -f mailu-secret.yml -n mailu
-rm -f mailu-secret.yml
+sudo rm -f mailu-secret.yml
 sudo cp mailu-k8s/argo/applications/mailu.yml /opt/mailu-gitops/argo/applications/mailu.yml
 kubectl apply -f argo/applications/mailu.yml
